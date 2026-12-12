@@ -13,9 +13,11 @@ python -m notebook connect4_student.ipynb
 
 Work through Parts 1–4 in `connect4_student.ipynb`. Run the verification cell as you go. The starter passes the four engine checks and reports pending work when it reaches an unfinished stub. Once the implementations are complete, the notebook can launch an interactive board and benchmark the agents.
 
+Open [`connect4_solution.ipynb`](connect4_solution.ipynb) for the worked answers to all four parts. Run its verification cell to check the reference implementation.
+
 ## Minimax and alpha-beta benchmark
 
-The table uses the course reference implementation and the fixed midgame position from the verification suite. Red moves first, the zero-indexed columns are `3, 3, 2, 4, 2, 5`, and Red is next to play. Each time is the median of 10 runs after one warm-up, measured with Python 3.10.1 on Windows. Times vary by machine. The two agents returned the same score at each depth.
+The table uses the instructor solution on a fixed midgame position. Red moves first, the zero-indexed columns are `3, 3, 2, 4, 2, 5`, and Red is next to play. Each time is the median of 10 runs after one warm-up, measured with Python 3.10.1 on Windows. Times vary by machine. The two agents returned the same score at each depth.
 
 | Search depth | Minimax nodes | Alpha-beta nodes | Minimax median (ms) | Alpha-beta median (ms) |
 | ---: | ---: | ---: | ---: | ---: |
@@ -26,7 +28,7 @@ The table uses the course reference implementation and the fixed midgame positio
 <details>
 <summary>Reproduce the benchmark</summary>
 
-After completing and running Parts 1–3, paste this code into a new notebook cell. Counts depend on your implementation and move ordering.
+Run Parts 1–3 of the instructor notebook, then paste this code into a new notebook cell. You can also use your completed student notebook. Counts depend on the implementation and move ordering.
 
 ```python
 from statistics import median
@@ -61,5 +63,6 @@ for depth, agent, score, nodes, median_ms in rows:
 - `connect4_engine.py` supplies the board rules, terminal checks, and baseline agents.
 - `connect4_utils.py` supplies the verification suite, match benchmarks, and optional notebook GUI.
 - `connect4_student.ipynb` provides the assignment and marks student implementation work in Parts 1–4.
+- `connect4_solution.ipynb` provides the instructor implementations and uses the same verification suite.
 
 If you share your completed work, identify the sections you implemented and credit the supplied course materials.

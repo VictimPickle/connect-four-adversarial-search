@@ -219,11 +219,14 @@ class NoisyGreedyAgent(Agent):
         self.name = f"NoisyGreedy(p={blunder_prob:.2f})"
 
     def action(self, state: ConnectFourState) -> int:
-        moves = legal_moves(state.board)
-        self.nodes = 1
         if self.rng.random() < self.blunder_prob:
-            return self.rng.choice(moves)
-        return self.greedy.action(state)
+            move = self.rng.choice(legal_moves(state.board))
+            self.nodes = 1
+        else:
+            move = self.greedy.action(state)
+            self.nodes = self.greedy.nodes
+        self.total_nodes += self.nodes
+        return move
 
 
 def play_game(

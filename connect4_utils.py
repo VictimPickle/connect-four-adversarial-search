@@ -185,8 +185,11 @@ def run_all_benchmarks(
     alphabeta_cls: Type[Agent],
     expectimax_cls: Type[Agent]
 ) -> None:
+    def noisy_greedy() -> NoisyGreedyAgent:
+        return NoisyGreedyAgent(0.25, seed=random.getrandbits(64))
+
     baseline_exp = [
-        run_match_series(lambda: GreedyAgent(), lambda: RandomAgent(seed=10), num_games=20, base_seed=10)
+        run_match_series(GreedyAgent, lambda: RandomAgent(seed=random.getrandbits(64)), num_games=20, base_seed=10)
     ]
     print_series_table(baseline_exp, "Baseline Matchup: Greedy vs Random")
 
@@ -199,9 +202,9 @@ def run_all_benchmarks(
             run_match_series(lambda: alphabeta_cls(depth=3), lambda: GreedyAgent(), num_games=6, base_seed=30),
             run_match_series(lambda: alphabeta_cls(depth=4), lambda: GreedyAgent(), num_games=6, base_seed=40),
             run_match_series(lambda: alphabeta_cls(depth=4), lambda: minimax_cls(depth=3), num_games=4, base_seed=50),
-            run_match_series(lambda: expectimax_cls(depth=3, epsilon=0.00), lambda: NoisyGreedyAgent(0.25, 1), num_games=8, base_seed=70),
-            run_match_series(lambda: expectimax_cls(depth=3, epsilon=0.20), lambda: NoisyGreedyAgent(0.25, 1), num_games=8, base_seed=70),
-            run_match_series(lambda: expectimax_cls(depth=3, epsilon=0.45), lambda: NoisyGreedyAgent(0.25, 1), num_games=8, base_seed=70),
+            run_match_series(lambda: expectimax_cls(depth=3, epsilon=0.00), noisy_greedy, num_games=8, base_seed=70),
+            run_match_series(lambda: expectimax_cls(depth=3, epsilon=0.20), noisy_greedy, num_games=8, base_seed=70),
+            run_match_series(lambda: expectimax_cls(depth=3, epsilon=0.45), noisy_greedy, num_games=8, base_seed=70),
         ]
         print_series_table(search_experiments, "Search Agent Benchmark Results")
     except NotImplementedError as err:
@@ -238,14 +241,16 @@ def launch_gui(
             self.start_new_game()
 
         def _build_widgets(self) -> None:
+            agent_options = [("Greedy Baseline", "greedy"), ("Random Baseline", "random")]
+            for label, kind, agent_cls in (
+                ("Minimax", "minimax", minimax_cls),
+                ("Alpha-Beta Pruning", "alphabeta", alphabeta_cls),
+                ("Expectimax", "expectimax", expectimax_cls),
+            ):
+                if agent_cls is not None:
+                    agent_options.append((label, kind))
             self.agent_dropdown = widgets.Dropdown(
-                options=[
-                    ("Greedy Baseline", "greedy"),
-                    ("Random Baseline", "random"),
-                    ("Minimax", "minimax"),
-                    ("Alpha-Beta Pruning", "alphabeta"),
-                    ("Expectimax", "expectimax"),
-                ],
+                options=agent_options,
                 value="greedy",
                 description="AI Agent:",
                 style={"description_width": "80px"},
@@ -354,7 +359,6 @@ def launch_gui(
         def _trigger_ai_move(self) -> None:
             if not self.game_active:
                 return
-            self.agent = self._instantiate_agent()
             state = ConnectFourState.from_board(self.board, self.current_player)
             t0 = time.perf_counter()
             try:
